@@ -1,0 +1,1341 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Claude Code 2026 精华功能完全指南</title>
+<style>
+:root{
+  --bg:#0f0f13;--surface:#1a1a23;--card:#22222e;--border:#2e2e3e;
+  --text:#e8e8f0;--sub:#888899;--r:14px;
+  --blue:#60a5fa;--purple:#a78bfa;--teal:#34d399;
+  --amber:#fbbf24;--pink:#f472b6;--red:#f87171;
+  --blue-dim:#1e3a5f;--purple-dim:#2d1f4e;--teal-dim:#0f3528;
+  --amber-dim:#3d2e0a;--pink-dim:#3d1a2e;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC",sans-serif;
+     background:var(--bg);color:var(--text);font-size:15px;line-height:1.7}
+a{color:var(--blue);text-decoration:none}
+
+/* Hero */
+.hero{padding:64px 24px 48px;text-align:center;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse 80% 60% at 50% 0%,rgba(99,102,241,.15),transparent);
+  pointer-events:none}
+.hero-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(99,102,241,.15);
+  border:1px solid rgba(99,102,241,.3);color:#a5b4fc;font-size:12px;font-weight:600;
+  padding:5px 14px;border-radius:20px;letter-spacing:.04em;margin-bottom:20px}
+.hero h1{font-size:42px;font-weight:900;line-height:1.2;margin-bottom:14px}
+.hero h1 em{font-style:normal;background:linear-gradient(135deg,#818cf8,#60a5fa,#34d399);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.hero-sub{font-size:16px;color:var(--sub);max-width:560px;margin:0 auto 36px}
+.hero-stats{display:flex;gap:32px;justify-content:center;flex-wrap:wrap}
+.hs{text-align:center}
+.hs .n{font-size:32px;font-weight:800;background:linear-gradient(135deg,#818cf8,#60a5fa);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.hs .l{font-size:12px;color:var(--sub);margin-top:2px}
+
+/* Layout */
+.content{max-width:860px;margin:0 auto;padding:0 24px 80px}
+
+/* Category bar */
+.cat-bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:40px;padding:20px;
+  background:var(--surface);border-radius:var(--r);border:1px solid var(--border)}
+.cat-btn{padding:6px 16px;border-radius:8px;font-size:13px;font-weight:500;cursor:pointer;
+  border:1px solid transparent;background:transparent;color:var(--sub);transition:all .15s}
+.cat-btn.active,.cat-btn:hover{background:rgba(99,102,241,.15);border-color:rgba(99,102,241,.3);color:#a5b4fc}
+.cat-btn.all.active{background:rgba(99,102,241,.2);color:#c7d2fe}
+
+/* Feature card */
+.feature{background:var(--card);border:1px solid var(--border);border-radius:var(--r);
+  margin-bottom:20px;overflow:hidden;transition:border-color .2s}
+.feature:hover{border-color:rgba(99,102,241,.4)}
+
+.feature-header{padding:20px 24px;cursor:pointer;display:flex;align-items:flex-start;gap:16px}
+.feat-num{font-size:11px;font-weight:800;color:var(--sub);background:var(--surface);
+  border:1px solid var(--border);border-radius:6px;padding:3px 8px;flex-shrink:0;margin-top:2px}
+.feat-icon{font-size:22px;flex-shrink:0;width:40px;height:40px;border-radius:10px;
+  display:flex;align-items:center;justify-content:center}
+.feat-main{flex:1}
+.feat-title{font-size:17px;font-weight:700;margin-bottom:4px}
+.feat-summary{font-size:13.5px;color:var(--sub);line-height:1.6}
+.feat-meta{display:flex;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap}
+.tag{display:inline-block;font-size:11px;padding:2px 9px;border-radius:10px;font-weight:600}
+.ver-tag{font-size:11px;color:var(--sub);font-family:monospace;background:var(--surface);
+  padding:2px 7px;border-radius:5px;border:1px solid var(--border)}
+.expand-btn{margin-left:auto;color:var(--sub);font-size:18px;flex-shrink:0;transition:transform .2s;
+  align-self:center;padding:4px 8px}
+.feature.open .expand-btn{transform:rotate(180deg)}
+
+/* Feature body */
+.feature-body{display:none;border-top:1px solid var(--border);padding:24px}
+.feature.open .feature-body{display:block}
+
+.section-label{font-size:11px;font-weight:700;color:var(--sub);text-transform:uppercase;
+  letter-spacing:.08em;margin-bottom:8px}
+.desc{font-size:14px;color:#c4c4d4;line-height:1.8;margin-bottom:16px}
+.desc strong{color:var(--text)}
+.desc em{color:var(--teal);font-style:normal}
+
+/* Code block */
+.cb{background:#0d0d16;border:1px solid var(--border);border-radius:8px;padding:16px 18px;
+  font-family:"SFMono-Regular",Consolas,monospace;font-size:12.5px;line-height:1.9;
+  overflow-x:auto;margin:12px 0;color:#cdd6f4}
+.cb .cm{color:#4a4a6a;font-style:italic}
+.cb .kw{color:#89b4fa}
+.cb .str{color:#a6e3a1}
+.cb .op{color:#cba6f7}
+.cb .num{color:#fab387}
+
+/* Scenarios */
+.scenarios{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.scenario{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:12px 14px;font-size:13px}
+.scenario .sc-title{font-weight:600;margin-bottom:5px;color:var(--text)}
+.scenario p{color:var(--sub);line-height:1.6}
+
+/* Tips */
+.tip-box{border-radius:8px;padding:12px 16px;margin:12px 0;font-size:13.5px;line-height:1.7}
+.tip-blue{background:rgba(96,165,250,.08);border-left:3px solid var(--blue);color:#93c5fd}
+.tip-green{background:rgba(52,211,153,.08);border-left:3px solid var(--teal);color:#6ee7b7}
+.tip-amber{background:rgba(251,191,36,.08);border-left:3px solid var(--amber);color:#fcd34d}
+
+/* Impact bar */
+.impact{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+.impact-label{font-size:12px;color:var(--sub);width:60px;flex-shrink:0}
+.impact-bar{flex:1;background:var(--surface);border-radius:4px;height:6px;overflow:hidden;border:1px solid var(--border)}
+.impact-fill{height:100%;border-radius:4px;background:linear-gradient(90deg,#6366f1,#818cf8)}
+.impact-score{font-size:12px;color:var(--sub);width:30px;text-align:right}
+
+/* Footer */
+.footer{text-align:center;padding:40px 24px;color:var(--sub);font-size:13px;border-top:1px solid var(--border)}
+
+code{background:rgba(99,102,241,.15);color:#a5b4fc;padding:2px 6px;border-radius:5px;
+  font-family:"SFMono-Regular",Consolas,monospace;font-size:12.5px}
+kbd{background:var(--surface);border:1px solid var(--border);border-radius:4px;padding:1px 6px;
+  font-size:12px;font-family:inherit;color:var(--text)}
+
+@media(max-width:640px){
+  .hero h1{font-size:28px}
+  .scenarios{grid-template-columns:1fr}
+  .hero-stats{gap:20px}
+}
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-badge">⚡ 2026 · 精选功能</div>
+  <h1>Claude Code 2026<br><em>精华功能完全指南</em></h1>
+  <p class="hero-sub">从 118 个版本、670 条更新中精选，每一条都附有真实使用场景和上手示例</p>
+  <div class="hero-stats">
+    <div class="hs"><div class="n">35</div><div class="l">精选功能</div></div>
+    <div class="hs"><div class="n">118</div><div class="l">版本来源</div></div>
+    <div class="hs"><div class="n">5</div><div class="l">核心类别</div></div>
+  </div>
+</div>
+
+<div class="content">
+  <div class="cat-bar">
+    <button class="cat-btn all active" onclick="filterCat('all',this)">全部 35</button>
+    <button class="cat-btn" onclick="filterCat('workflow',this)">🔄 工作流</button>
+    <button class="cat-btn" onclick="filterCat('agent',this)">🤖 Agent</button>
+    <button class="cat-btn" onclick="filterCat('dev',this)">🛠 开发工具</button>
+    <button class="cat-btn" onclick="filterCat('context',this)">🧠 上下文</button>
+    <button class="cat-btn" onclick="filterCat('ux',this)">✨ 体验</button>
+  </div>
+
+<!-- ═══════════════════════════════════════════════════════════
+  FEATURE 01 — /bg 后台 Agent
+═══════════════════════════════════════════════════════════ -->
+<div class="feature" data-cat="agent">
+  <div class="feature-header" onclick="toggle(this)">
+    <span class="feat-num">01</span>
+    <div class="feat-icon" style="background:rgba(167,139,250,.15)">🤖</div>
+    <div class="feat-main">
+      <div class="feat-title">/bg — 任务转后台，主对话不阻塞</div>
+      <div class="feat-summary">执行长任务时随时切换到后台，继续使用前台对话做其他事，任务完成自动通知</div>
+      <div class="feat-meta">
+        <span class="tag" style="background:rgba(167,139,250,.15);color:#c4b5fd">Agent</span>
+        <span class="ver-tag">v2.1.27+</span>
+        <div class="impact" style="margin:0;flex:1;max-width:200px">
+          <div class="impact-bar" style="margin-left:8px"><div class="impact-fill" style="width:95%"></div></div>
+          <span class="impact-score">9.5</span>
+        </div>
+      </div>
+    </div>
+    <span class="expand-btn">▾</span>
+  </div>
+  <div class="feature-body">
+    <div class="section-label">功能说明</div>
+    <div class="desc">在 Claude 执行耗时任务（跑测试、重构大文件、搜索代码库）时，输入 <code>/bg</code> 即可将当前 session 转为后台运行。你可以立刻开启新对话做其他工作，后台任务结束后 Claude 会通知你。用 <code>claude agents</code> 面板查看所有后台任务状态和 PR 关联。</div>
+    <div class="section-label">使用方式</div>
+    <div class="cb"><span class="cm"># 任务进行中，输入以下命令</span>
+<span class="kw">/bg</span>
+
+<span class="cm"># 或直接在后台启动新任务</span>
+<span class="kw">claude --bg</span> <span class="str">"帮我跑完整的测试套件并修复失败用例"</span>
+
+<span class="cm"># 查看所有后台 agents</span>
+<span class="kw">claude agents</span></div>
+    <div class="scenarios">
+      <div class="scenario"><div class="sc-title">🏃 场景：并行开发</div><p>让后台 agent 跑测试 + 修复，自己在前台继续写新功能，互不干扰</p></div>
+      <div class="scenario"><div class="sc-title">⏳ 场景：长时间任务</div><p>大型代码重构、全量 lint 修复等任务转后台，离开去做别的事</p></div>
+    </div>
+    <div class="tip-box tip-blue">背景知识：后台 session 在独立进程中运行，有自己的上下文窗口，不消耗前台 token。macOS 下权限授权跨升级持久保存，不用每次重新确认。</div>
+  </div>
+</div>
+
+<!-- 02 — Worktree 隔离 -->
+<div class="feature" data-cat="agent">
+  <div class="feature-header" onclick="toggle(this)">
+    <span class="feat-num">02</span>
+    <div class="feat-icon" style="background:rgba(167,139,250,.15)">🌿</div>
+    <div class="feat-main">
+      <div class="feat-title">EnterWorktree — 多 Agent 隔离并行，防文件冲突</div>
+      <div class="feat-summary">每个 subagent 在独立 Git worktree 中工作，多个 agent 同时开发不同功能互不影响</div>
+      <div class="feat-meta">
+        <span class="tag" style="background:rgba(167,139,250,.15);color:#c4b5fd">Agent</span>
+        <span class="ver-tag">v2.1.60+</span>
+        <div class="impact" style="margin:0;flex:1;max-width:200px">
+          <div class="impact-bar" style="margin-left:8px"><div class="impact-fill" style="width:90%"></div></div>
+          <span class="impact-score">9.0</span>
+        </div>
+      </div>
+    </div>
+    <span class="expand-btn">▾</span>
+  </div>
+  <div class="feature-body">
+    <div class="desc">通过 <code>isolation: "worktree"</code> 配置，每个 subagent 自动获得独立的 Git worktree（独立目录 + 独立分支），修改文件不会相互干扰。无变更时 worktree 自动清理，有变更时返回分支名供后续合并。</div>
+    <div class="cb"><span class="cm"># subagent frontmatter 中配置</span>
+<span class="op">---</span>
+name: feature-builder
+isolation: <span class="str">"worktree"</span>   <span class="cm"># 关键配置</span>
+tools: [Read, Edit, Write, Bash]
+<span class="op">---</span>
+
+<span class="cm"># 或在 Agent 工具调用中指定</span>
+Agent({
+  description: <span class="str">"实现登录功能"</span>,
+  isolation: <span class="str">"worktree"</span>,
+  prompt: <span class="str">"..."</span>
+})</div>
+    <div class="tip-box tip-green">实战价值：同时让 3 个 agent 分别开发 "登录"、"注册"、"密码重置" 三个功能，最后各自提 PR，效率是串行的 3 倍。</div>
+  </div>
+</div>
+
+<!-- 03 — MessageDisplay Hook -->
+<div class="feature" data-cat="dev">
+  <div class="feature-header" onclick="toggle(this)">
+    <span class="feat-num">03</span>
+    <div class="feat-icon" style="background:rgba(52,211,153,.15)">🪝</div>
+    <div class="feat-main">
+      <div class="feat-title">MessageDisplay Hook — 拦截并变换 Claude 的回复</div>
+      <div class="feat-summary">在 Claude 回复展示给用户前，对文本进行处理：翻译、过滤敏感词、添加格式、接入外部系统</div>
+      <div class="feat-meta">
+        <span class="tag" style="background:rgba(52,211,153,.15);color:#6ee7b7">开发工具</span>
+        <span class="ver-tag">v2.1.152</span>
+        <div class="impact" style="margin:0;flex:1;max-width:200px">
+          <div class="impact-bar" style="margin-left:8px"><div class="impact-fill" style="width:88%"></div></div>
+          <span class="impact-score">8.8</span>
+        </div>
+      </div>
+    </div>
+    <span class="expand-btn">▾</span>
+  </div>
+  <div class="feature-body">
+    <div class="desc">这是 Hook 系统中最强大的新事件之一。<code>MessageDisplay</code> 在每条 Claude 回复渲染前触发，脚本可以读取原始文本，返回修改后的版本，或完全隐藏特定消息。实现"输出后处理管道"的核心能力。</div>
+    <div class="cb"><span class="cm"># settings.json</span>
+{
+  <span class="str">"hooks"</span>: {
+    <span class="str">"MessageDisplay"</span>: [{
+      <span class="str">"type"</span>: <span class="str">"command"</span>,
+      <span class="str">"command"</span>: <span class="str">"python3 ~/.claude/hooks/message-filter.py"</span>
+    }]
+  }
+}
+
+<span class="cm"># message-filter.py: 隐藏含特定词的消息</span>
+<span class="kw">import</span> json, sys
+msg = json.load(sys.stdin)
+<span class="kw">if</span> <span class="str">"TODO: 待确认"</span> <span class="kw">in</span> msg[<span class="str">"text"</span>]:
+    print(json.dumps({<span class="str">"action"</span>: <span class="str">"hide"</span>}))
+<span class="kw">else</span>:
+    print(json.dumps({<span class="str">"action"</span>: <span class="str">"show"</span>}))</div>
+    <div class="scenarios">
+      <div class="scenario"><div class="sc-title">🌐 场景：实时翻译</div><p>英文回复自动翻译为中文后展示，保留代码块不翻译</p></div>
+      <div class="scenario"><div class="sc-title">📋 场景：日志归档</div><p>每条回复自动追加到会话日志文件，方便事后审计</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- 04 — /code-review --fix -->
+<div class="feature" data-cat="workflow">
+  <div class="feature-header" onclick="toggle(this)">
+    <span class="feat-num">04</span>
+    <div class="feat-icon" style="background:rgba(96,165,250,.15)">🔍</div>
+    <div class="feat-main">
+      <div class="feat-title">/code-review --fix — 审查后直接应用修复</div>
+      <div class="feat-summary">代码审查不再只是"看报告"——加 --fix 参数，发现问题后直接修改工作区文件</div>
+      <div class="feat-meta">
+        <span class="tag" style="background:rgba(96,165,250,.15);color:#93c5fd">工作流</span>
+        <span class="ver-tag">v2.1.152</span>
+        <div class="impact" style="margin:0;flex:1;max-width:200px">
+          <div class="impact-bar" style="margin-left:8px"><div class="impact-fill" style="width:92%"></div></div>
+          <span class="impact-score">9.2</span>
+        </div>
+      </div>
+    </div>
+    <span class="expand-btn">▾</span>
+  </div>
+  <div class="feature-body">
+    <div class="desc">原来的 <code>/code-review</code> 只输出审查报告，需要手动让 Claude 去修改。现在 <code>/code-review --fix</code> 会在审查完成后直接将修复应用到工作区，一步到位。同时新增 <strong>effort level 参数</strong>：低/中强度输出高置信度问题，高/最高强度进行更全面扫描。</div>
+    <div class="cb"><span class="cm"># 基础用法：审查并直接修复</span>
+<span class="kw">/code-review --fix</span>
+
+<span class="cm"># 指定审查强度</span>
+<span class="kw">/code-review</span> <span class="op">--effort</span> high   <span class="cm"># 更全面，可能含低置信度问题</span>
+<span class="kw">/code-review</span> <span class="op">--effort</span> low    <span class="cm"># 只报高置信度问题</span>
+
+<span class="cm"># 等价的 simplify 命令（直接修复，不出报告）</span>
+<span class="kw">/simplify</span></div>
+    <div class="tip-box tip-blue">配合 git diff 使用：Claude 自动分析当前 diff，只审查改动部分，不扫描整个项目，精准高效。</div>
+  </div>
+</div>
+
+<!-- 05 — SessionStart Hook 设置标题 -->
+<div class="feature" data-cat="dev">
+  <div class="feature-header" onclick="toggle(this)">
+    <span class="feat-num">05</span>
+    <div class="feat-icon" style="background:rgba(52,211,153,.15)">🏷</div>
+    <div class="feat-main">
+      <div class="feat-title">SessionStart Hook 自动命名会话</div>
+      <div class="feat-summary">会话启动时 Hook 可以设置标题，让 claude agents 面板清晰展示每个任务的用途</div>
+      <div class="feat-meta">
+        <span class="tag" style="background:rgba(52,211,153,.15);color:#6ee7b7">开发工具</span>
+        <span class="ver-tag">v2.1.152</span>
+        <div class="impact" style="margin:0;flex:1;max-width:200px">
+          <div class="impact-bar" style="margin-left:8px"><div class="impact-fill" style="width:75%"></div></div>
+          <span class="impact-score">7.5</span>
+        </div>
+      </div>
+    </div>
+    <span class="expand-btn">▾</span>
+  </div>
+  <div class="feature-body">
+    <div class="desc"><code>SessionStart</code> Hook 现在支持通过 <code>hookSpecificOutput.sessionTitle</code> 在启动时设置会话标题。管理多个后台 agent 时，清晰的标题让你一眼知道每个任务在做什么，避免混淆。</div>
+    <div class="cb"><span class="cm"># session-title.sh</span>
+<span class="kw">#!/bin/bash</span>
+INPUT=$(cat)
+DIR=$(echo "$INPUT" | python3 -c <span class="str">"import json,sys; print(json.load(sys.stdin).get('cwd',''))"</span>)
+TITLE="$(basename $DIR) - $(date '+%H:%M')"
+echo <span class="str">'{"hookSpecificOutput":{"sessionTitle":"'</span>$TITLE<span class="str">'"}}'</span></div>
+    <div class="tip-box tip-green">结合 <code>reloadSkills: true</code> 返回值，还能在 session 启动时自动热重载最新的 Skill 文件，无需重启。</div>
+  </div>
+</div>
+
+<!-- 06 — /reload-skills -->
+<div class="feature" data-cat="dev">
+  <div class="feature-header" onclick="toggle(this)">
+    <span class="feat-num">06</span>
+    <div class="feat-icon" style="background:rgba(52,211,153,.15)">🔄</div>
+    <div class="feat-main">
+      <div class="feat-title">/reload-skills — 热重载 Skill，不重启 session</div>
+      <div class="feat-summary">修改了 Skill 文件？不需要退出重开，直接 /reload-skills 立即生效</div>
+      <div class="feat-meta">
+        <span class="tag" style="background:rgba(52,211,153,.15);color:#6ee7b7">开发工具</span>
+        <span class="ver-tag">v2.1.152</span>
+        <div class="impact" style="margin:0;flex:1;max-width:200px">
+          <div class="impact-bar" style="margin-left:8px"><div class="impact-fill" style="width:78%"></div></div>
+          <span class="impact-score">7.8</span>
+        </div>
+      </div>
+    </div>
+    <span class="expand-btn">▾</span>
+  </div>
+  <div class="feature-body">
+    <div class="desc">开发和调试自定义 Skill 时，之前每次修改都需要退出 Claude Code 重新启动才能看到效果，严重拖慢开发节奏。现在直接 <code>/reload-skills</code> 即可重新扫描所有 Skill 目录，立即使用最新版本。</div>
+    <div class="cb"><span class="cm"># 修改了 .claude/skills/my-skill.md 后</span>
+<span class="kw">/reload-skills</span>
+
+<span class="cm"># 验证是否生效</span>
+<span class="kw">/my-skill</span>  <span class="cm"># 直接测试</span></div>
+    <div class="tip-box tip-blue">配合 <code>SessionStart</code> Hook 的 <code>reloadSkills: true</code>，可以实现 session 启动时自动同步最新 Skills，团队共享 Skill 库时特别有用。</div>
+  </div>
+</div>
+
+<!-- 07 — disallowed-tools frontmatter -->
+<div class="feature" data-cat="dev">
+  <div class="feature-header" onclick="toggle(this)">
+    <span class="feat-num">07</span>
+    <div class="feat-icon" style="background:rgba(52,211,153,.15)">🔒</div>
+    <div class="feat-main">
+      <div class="feat-title">disallowed-tools — Skill 级工具白名单</div>
+      <div class="feat-summary">在 Skill frontmatter 中声明禁止使用的工具，防止 Skill 执行期间产生意外副作用</div>
+      <div class="feat-meta">
+        <span class="tag" style="background:rgba(52,211,153,.15);color:#6ee7b7">开发工具</span>
+        <span class="ver-tag">v2.1.152</span>
+        <div class="impact" style="margin:0;flex:1;max-width:200px">
+          <div class="impact-bar" style="margin-left:8px"><div class="impact-fill" style="width:80%"></div></div>
+          <span class="impact-score">8.0</span>
+        </div>
+      </div>
+    </div>
+    <span class="expand-btn">▾</span>
+  </div>
+  <div class="feature-body">
+    <div class="desc">在 Skill 的 YAML frontmatter 里加入 <code>disallowed-tools</code>，该 Skill 运行期间指定工具将被移除，无法调用。这让你可以构建"只读审查类 Skill"（禁止 Write/Edit/Bash），确保 Skill 不会误修改文件。</div>
+    <div class="cb"><span class="op">---</span>
+name: audit-code
+description: 只读审查，不修改文件
+disallowed-tools:
+  - Write
+  - Edit
+  - Bash
+  - MultiEdit
+<span class="op">---</span>
+
+你是只读代码审查员。检查代码质量但<strong>绝对不能</strong>
+修改任何文件，只输出审查报告。</div>
+  </div>
+</div>
+
+<!-- 08 — --from-pr + PR auto-link -->
+<div class="feature" data-cat="workflow">
+  <div class="feature-header" onclick="toggle(this)">
+    <span class="feat-num">08</span>
+    <div class="feat-icon" style="background:rgba(96,165,250,.15)">🔗</div>
+    <div class="feat-main">
+      <div class="feat-title">--from-pr + PR 自动关联，把 Claude 嵌入代码审查流</div>
+      <div class="feat-summary">从 PR 直接恢复 Claude session，或让 Claude 在创建 PR 时自动关联，打通 AI 与代码审查</div>
+      <div class="feat-meta">
+        <span class="tag" style="background:rgba(96,165,250,.15);color:#93c5fd">工作流</span>
+        <span class="ver-tag">v2.1.27</span>
+        <div class="impact" style="margin:0;flex:1;max-width:200px">
+          <div class="impact-bar" style="margin-left:8px"><div class="impact-fill" style="width:85%"></div></div>
+          <span class="impact-score">8.5</span>
+        </div>
+      </div>
+    </div>
+    <span class="expand-btn">▾</span>
+  </div>
+  <div class="feature-body">
+    <div class="desc">两个紧密配合的功能：<strong>①</strong> 通过 <code>--from-pr</code> 标志，从 GitHub PR 编号或 URL 直接恢复与该 PR 关联的 Claude session，保留完整上下文。<strong>②</strong> 通过 <code>gh pr create</code> 创建 PR 时，session 自动与 PR 关联，之后可随时通过 PR 号快速回到上下文。</div>
+    <div class="cb"><span class="cm"># 从 PR 恢复 session（PR 号或 URL 均可）</span>
+<span class="kw">claude</span> <span class="op">--from-pr</span> <span class="num">123</span>
+<span class="kw">claude</span> <span class="op">--from-pr</span> <span class="str">https://github.com/org/repo/pull/123</span>
+
+<span class="cm"># 创建 PR 后 session 自动关联</span>
+<span class="kw">gh pr create</span> <span class="op">--title</span> <span class="str">"feat: 新功能"</span> <span class="op">--body</span> <span class="str">"..."</span>
+<span class="cm"># → Claude Code 自动记录 PR 关联</span></div>
+    <div class="tip-box tip-blue">在 <code>claude agents</code> 面板中，每个 agent 的 PR 关联以 "PR #N" 或 "N PRs" 形式展示，一眼看出每个任务对应哪个 PR。</div>
+  </div>
+</div>
+
+<!-- 09 — /model 保存 + Auto Mode -->
+<div class="feature" data-cat="ux">
+  <div class="feature-header" onclick="toggle(this)">
+    <span class="feat-num">09</span>
+    <div class="feat-icon" style="background:rgba(251,191,36,.15)">⚡</div>
+    <div class="feat-main">
+      <div class="feat-title">/model 保存默认 + Auto Mode 无需开关</div>
+      <div class="feat-summary">选好模型按 S 永久保存；Auto Mode 自动模型选择不再需要手动同意</div>
+      <div class="feat-meta">
+        <span class="tag" style="background:rgba(251,191,36,.15);color:#fcd34d">体验</span>
+        <span class="ver-tag">v2.1.152+</span>
+        <div class="impact" style="margin:0;flex:1;max-width:200px">
+          <div class="impact-bar" style="margin-left:8px"><div class="impact-fill" style="width:82%"></div></div>
+          <span class="impact-score">8.2</span>
+        </div>
+      </div>
+    </div>
+    <span class="expand-btn">▾</span>
+  </div>
+  <div class="feature-body">
+    <div class="desc">两个减少重复操作的改进：<strong>① /model 保存</strong>：切换模型后按 <kbd>S</kbd> 键，选择作为新 session 默认模型，不用每次重新选。<strong>② Auto Mode</strong>：Claude 根据任务复杂度自动选择 Opus/Sonnet/Haiku，不再需要手动开启同意弹窗，开箱即用。</div>
+    <div class="cb"><span class="cm"># 切换并保存默认模型</span>
+<span class="kw">/model</span>
+<span class="cm"># 在弹出列表中选择模型，按 S 保存为默认</span>
+
+<span class="cm"># fallback-model: 主模型过载时自动切换</span>
+<span class="kw">claude</span> <span class="op">--fallback-model</span> claude-sonnet-4-5</div>
+    <div class="tip-box tip-amber">新增 fallback-model 支持：当主模型服务过载时，自动切换到配置的备用模型继续 session，不再中断工作。</div>
+  </div>
+</div>
+
+<!-- 10 — fallback-model -->
+<div class="feature" data-cat="context">
+  <div class="feature-header" onclick="toggle(this)">
+    <span class="feat-num">10</span>
+    <div class="feat-icon" style="background:rgba(96,165,250,.15)">🧠</div>
+    <div class="feat-main">
+      <div class="feat-title">--add-dir — 跨目录加载 CLAUDE.md，多项目复用规则</div>
+      <div class="feat-summary">启动时指定额外目录，自动加载其中的 CLAUDE.md，在 monorepo 或多项目场景下共享规则</div>
+      <div class="feat-meta">
+        <span class="tag" style="background:rgba(96,165,250,.15);color:#93c5fd">上下文</span>
+        <span class="ver-tag">v2.1.20</span>
+        <div class="impact" style="margin:0;flex:1;max-width:200px">
+          <div class="impact-bar" style="margin-left:8px"><div class="impact-fill" style="width:83%"></div></div>
+          <span class="impact-score">8.3</span>
+        </div>
+      </div>
+    </div>
+    <span class="expand-btn">▾</span>
+  </div>
+  <div class="feature-body">
+    <div class="desc"><code>--add-dir</code> 参数让 Claude 在启动时额外加载指定目录下的 CLAUDE.md 文件。在 Yarn Workspaces、monorepo 等场景下，可以同时加载根目录规则和子包规则，实现层级化的规则管理。</div>
+    <div class="cb"><span class="cm"># 启动时额外加载共享规则目录</span>
+<span class="kw">claude</span> <span class="op">--add-dir</span> ~/company-rules/
+
+<span class="cm"># 在别名中固化，每次自动生效</span>
+<span class="cm"># ~/.zshrc</span>
+<span class="kw">alias</span> claude=<span class="str">'claude --add-dir ~/work/shared-rules'</span></div>
+    <div class="tip-box tip-green">实战场景：把团队通用的代码规范、安全检查清单放在共享目录，每个项目的 CLAUDE.md 只写项目特有内容，通过 --add-dir 合并。</div>
+  </div>
+</div>
+
+<!-- 11 — Plugin Marketplace -->
+<div class="feature" data-cat="dev">
+  <div class="feature-header" onclick="toggle(this)">
+    <span class="feat-num">11</span>
+    <div class="feat-icon" style="background:rgba(52,211,153,.15)">🛒</div>
+    <div class="feat-main">
+      <div class="feat-title">Plugin Marketplace — 一键安装社区插件</div>
+      <div class="feat-summary">从官方或社区市场浏览、安装、管理插件，企业可设置组织级 allowlist</div>
+      <div class="feat-meta">
+        <span class="tag" style="background:rgba(52,211,153,.15);color:#6ee7b7">开发工具</span>
+        <span class="ver-tag">v2.1.100+</span>
+        <div class="impact" style="margin:0;flex:1;max-width:200px">
+          <div class="impact-bar" style="margin-left:8px"><div class="impact-fill" style="width:87%"></div></div>
+          <span class="impact-score">8.7</span>
+        </div>
+      </div>
+    </div>
+    <span class="expand-btn">▾</span>
+  </div>
+  <div class="feature-body">
+    <div class="desc">插件市场让 Skills、Hooks、MCP 配置的分发和安装变得像 npm 一样简单。支持 github/git 两种来源，可跳过 LFS 下载（<code>skipLfs</code>），企业管理员可通过 <code>pluginSuggestionMarketplaces</code> 设置组织白名单市场。</div>
+    <div class="cb"><span class="cm"># 浏览市场</span>
+<span class="kw">claude plugin marketplace list</span>
+
+<span class="cm"># 安装插件</span>
+<span class="kw">claude plugin install</span> context7
+
+<span class="cm"># 按作用域安装</span>
+<span class="kw">claude plugin marketplace add</span> <span class="op">--scope</span> project github:org/plugin-repo
+
+<span class="cm"># 移除插件</span>
+<span class="kw">claude plugin marketplace remove</span> <span class="op">--scope</span> user context7</div>
+  </div>
+</div>
+
+<!-- 12 — Vim 模式增强 -->
+<div class="feature" data-cat="ux">
+  <div class="feature-header" onclick="toggle(this)">
+    <span class="feat-num">12</span>
+    <div class="feat-icon" style="background:rgba(251,191,36,.15)">⌨️</div>
+    <div class="feat-main">
+      <div class="feat-title">Vim 模式全面增强 — 历史搜索、方向键导航</div>
+      <div class="feat-summary">Normal 模式 / 打开反向历史搜索，方向键历史导航，vim 用户终于有了原生体验</div>
+      <div class="feat-meta">
+        <span class="tag" style="background:rgba(251,191,36,.15);color:#fcd34d">体验</span>
+        <span class="ver-tag">v2.1.20 / v2.1.152</span>
+        <div class="impact" style="margin:0;flex:1;max-width:200px">
+          <div class="impact-bar" style="margin-left:8px"><div class="impact-fill" style="width:72%"></div></div>
+          <span class="impact-score">7.2</span>
+        </div>
+      </div>
+    </div>
+    <span class="expand-btn">▾</span>
+  </div>
+  <div class="feature-body">
+    <div class="desc">两项 Vim 模式改进：<strong>① 反向历史搜索</strong>：Normal 模式下按 <code>/</code> 打开历史搜索（等同于 <kbd>Ctrl+R</kbd>），与 bash/zsh 的 vi-mode 行为一致。<strong>② 方向键导航</strong>：Normal 模式下用 <kbd>↑↓</kbd> 方向键浏览历史记录，无需进入 INSERT 模式。</div>
+    <div class="cb"><span class="cm"># 开启 Vim 模式（settings.json）</span>
+{
+  <span class="str">"inputMode"</span>: <span class="str">"vim"</span>
+}
+
+<span class="cm"># Normal 模式快捷键</span>
+<span class="kw">/</span>        → 反向历史搜索（新增）
+<span class="kw">↑ / ↓</span>   → 历史导航（新增）
+<span class="kw">Ctrl+R</span>  → 同 /，历史搜索</div>
+  </div>
+</div>
+
+<!-- 13 — 状态行 COLUMNS/LINES -->
+<div class="feature" data-cat="ux">
+  <div class="feature-header" onclick="toggle(this)">
+    <span class="feat-num">13</span>
+    <div class="feat-icon" style="background:rgba(251,191,36,.15)">📊</div>
+    <div class="feat-main">
+      <div class="feat-title">Status Line 获得 COLUMNS/LINES 变量</div>
+      <div class="feat-summary">自定义状态栏脚本现在能感知终端尺寸，按窗口宽度自适应输出内容</div>
+      <div class="feat-meta">
+        <span class="tag" style="background:rgba(251,191,36,.15);color:#fcd34d">体验</span>
+        <span class="ver-tag">v2.1.153</span>
+        <div class="impact" style="margin:0;flex:1;max-width:200px">
+          <div class="impact-bar" style="margin-left:8px"><div class="impact-fill" style="width:70%"></div></div>
+          <span class="impact-score">7.0</span>
+        </div>
+      </div>
+    </div>
+    <span class="expand-btn">▾</span>
+  </div>
+  <div class="feature-body">
+    <div class="desc">自定义状态行（statusline）脚本现在会收到 <code>COLUMNS</code> 和 <code>LINES</code> 环境变量，告知当前终端的列数和行数。可以据此动态调整输出内容的长度，在窄终端显示简短版本，宽终端显示详细版本。</div>
+    <div class="cb"><span class="cm">#!/bin/bash  # statusline.sh</span>
+<span class="cm"># COLUMNS 由 Claude Code 注入</span>
+<span class="kw">if</span> [ "$COLUMNS" -gt <span class="num">120</span> ]; then
+  <span class="cm"># 宽终端：显示完整信息</span>
+  echo <span class="str">"🔵 $(git branch --show) │ Tokens: $(cat /tmp/tokens) │ $(date +%H:%M)"</span>
+<span class="kw">else</span>
+  <span class="cm"># 窄终端：仅显示关键信息</span>
+  echo <span class="str">"$(git branch --show) │ $(date +%H:%M)"</span>
+<span class="kw">fi</span></div>
+  </div>
+</div>
+
+<!-- 14 — --strict-mcp-config -->
+<div class="feature" data-cat="dev">
+  <div class="feature-header" onclick="toggle(this)">
+    <span class="feat-num">14</span>
+    <div class="feat-icon" style="background:rgba(52,211,153,.15)">🔐</div>
+    <div class="feat-main">
+      <div class="feat-title">--strict-mcp-config — 限制 Subagent 可用 MCP 服务器</div>
+      <div class="feat-summary">防止 subagent 访问主配置外的 MCP 服务器，强制权限最小化</div>
+      <div class="feat-meta">
+        <span class="tag" style="background:rgba(52,211,153,.15);color:#6ee7b7">开发工具</span>
+        <span class="ver-tag">v2.1.120+</span>
+        <div class="impact" style="margin:0;flex:1;max-width:200px">
+          <div class="impact-bar" style="margin-left:8px"><div class="impact-fill" style="width:76%"></div></div>
+          <span class="impact-score">7.6</span>
+        </div>
+      </div>
+    </div>
+    <span class="expand-btn">▾</span>
+  </div>
+  <div class="feature-body">
+    <div class="desc">在多 Agent 场景中，subagent 默认可以使用所有已配置的 MCP 服务器，这可能超出其职责范围。<code>--strict-mcp-config</code> 强制 subagent 只能使用显式传入的 agent 定义中列出的 MCP 服务器，未列出的全部屏蔽，被屏蔽的服务器会展示可见警告。</div>
+    <div class="cb"><span class="cm"># 全局启用严格 MCP 配置</span>
+<span class="kw">claude</span> <span class="op">--strict-mcp-config</span>
+
+<span class="cm"># 在 agent frontmatter 中显式声明可用 MCP</span>
+<span class="op">---</span>
+name: safe-reviewer
+<span class="str">mcpServers</span>:
+  - github    <span class="cm"># 只允许访问 GitHub MCP</span>
+<span class="op">---</span></div>
+    <div class="tip-box tip-amber">企业场景必备：配合 managed settings 的 allowlist/denylist，实现组织级别的 MCP 访问控制。</div>
+  </div>
+</div>
+
+<!-- 15 — subagent_type: claude -->
+<div class="feature" data-cat="agent">
+  <div class="feature-header" onclick="toggle(this)">
+    <span class="feat-num">15</span>
+    <div class="feat-icon" style="background:rgba(167,139,250,.15)">🎯</div>
+    <div class="feat-main">
+      <div class="feat-title">Agent 工具 isolation 修复 — subagent 工作在项目目录</div>
+      <div class="feat-summary">修复了 subagent 在临时目录运行的问题，现在 subagent 能正确访问项目文件</div>
+      <div class="feat-meta">
+        <span class="tag" style="background:rgba(167,139,250,.15);color:#c4b5fd">Agent</span>
+        <span class="ver-tag">v2.1.153</span>
+        <div class="impact" style="margin:0;flex:1;max-width:200px">
+          <div class="impact-bar" style="margin-left:8px"><div class="impact-fill" style="width:88%"></div></div>
+          <span class="impact-score">8.8</span>
+        </div>
+      </div>
+    </div>
+    <span class="expand-btn">▾</span>
+  </div>
+  <div class="feature-body">
+    <div class="desc">之前 <code>Agent</code> 工具使用 <code>subagent_type: 'claude'</code> 时，subagent 会在临时 worktree 中运行，导致无法读取项目文件，很多基础任务都会失败。此版本修复了这个关键 bug，subagent 现在正确继承父 agent 的工作目录。这使得"通用 claude subagent"场景全面可用。</div>
+    <div class="cb"><span class="cm"># 现在可以可靠地使用通用 subagent</span>
+Agent({
+  subagent_type: <span class="str">'claude'</span>,
+  description: <span class="str">"分析项目结构"</span>,
+  prompt: <span class="str">"读取 src/ 目录，返回模块依赖关系图"</span>
+  <span class="cm">// 现在能正确访问 src/ 目录了</span>
+})</div>
+  </div>
+</div>
+
+<!-- 16 — 自定义 Subagent：model: haiku -->
+<div class="feature" data-cat="agent">
+  <div class="feature-header" onclick="toggle(this)">
+    <span class="feat-num">16</span>
+    <div class="feat-icon" style="background:rgba(167,139,250,.15)">💰</div>
+    <div class="feat-main">
+      <div class="feat-title">Subagent 指定 model: haiku — 探索任务大幅降本</div>
+      <div class="feat-summary">在 subagent 定义中设置 model: haiku，探索、搜索、只读分析任务成本降至 1/10</div>
+      <div class="feat-meta">
+        <span class="tag" style="background:rgba(167,139,250,.15);color:#c4b5fd">Agent</span>
+        <span class="ver-tag">v2.1.60+</span>
+        <div class="impact" style="margin:0;flex:1;max-width:200px">
+          <div class="impact-bar" style="margin-left:8px"><div class="impact-fill" style="width:91%"></div></div>
+          <span class="impact-score">9.1</span>
+        </div>
+      </div>
+    </div>
+    <span class="expand-btn">▾</span>
+  </div>
+  <div class="feature-body">
+    <div class="desc">自定义 subagent 的 frontmatter 支持 <code>model</code> 字段，可以为不同任务类型指定不同模型。探索、搜索、代码阅读等任务用 Haiku（Sonnet 能力的 ~90%，成本大幅降低），实现、架构决策等复杂任务用 Sonnet 或 Opus，实现精准的成本控制。内置的 <code>Explore</code> subagent 已默认使用 Haiku。</div>
+    <div class="cb"><span class="op">---</span>
+name: code-explorer
+description: 探索代码库、搜索符号、理解架构
+model: haiku          <span class="cm"># 只读任务用 Haiku 降成本</span>
+tools: [Read, Grep, Glob, LS]
+permissionMode: readonly
+<span class="op">---</span>
+
+<span class="op">---</span>
+name: feature-implementor
+description: 实现复杂功能，需要深度推理
+model: sonnet         <span class="cm"># 实现任务用 Sonnet</span>
+tools: [Read, Edit, Write, Bash]
+<span class="op">---</span></div>
+    <div class="tip-box tip-green">实测：一个典型的"探索+实现"工作流，把探索阶段路由到 Haiku，整体成本可降低 40-60%，速度还更快。</div>
+  </div>
+</div>
+
+<!-- 17 — 自定义 spinnerVerbs -->
+<div class="feature" data-cat="ux">
+  <div class="feature-header" onclick="toggle(this)">
+    <span class="feat-num">17</span>
+    <div class="feat-icon" style="background:rgba(251,191,36,.15)">🎨</div>
+    <div class="feat-main">
+      <div class="feat-title">自定义 spinnerVerbs — 思考动画文案随你定</div>
+      <div class="feat-summary">把"Thinking..."换成你喜欢的任何文案，甚至能让 Claude 用中文告诉你它在干什么</div>
+      <div class="feat-meta">
+        <span class="tag" style="background:rgba(251,191,36,.15);color:#fcd34d">体验</span>
+        <span class="ver-tag">v2.1.23</span>
+        <div class="impact" style="margin:0;flex:1;max-width:200px">
+          <div class="impact-bar" style="margin-left:8px"><div class="impact-fill" style="width:60%"></div></div>
+          <span class="impact-score">6.0</span>
+        </div>
+      </div>
+    </div>
+    <span class="expand-btn">▾</span>
+  </div>
+  <div class="feature-body">
+    <div class="desc">通过 <code>spinnerVerbs</code> 配置项，可以自定义 Claude 思考时终端动画显示的动词列表。可以用中文、emoji，或任何表达方式替代默认的英文动词，让界面更符合个人习惯。</div>
+    <div class="cb"><span class="cm"># settings.json</span>
+{
+  <span class="str">"spinnerVerbs"</span>: [
+    <span class="str">"思考中"</span>,
+    <span class="str">"分析代码"</span>,
+    <span class="str">"查找答案"</span>,
+    <span class="str">"🧠 推理中"</span>,
+    <span class="str">"⚡ 处理中"</span>
+  ]
+}</div>
+  </div>
+</div>
+
+<!-- 18 — 自定义命令 $0 $1 参数 -->
+<div class="feature" data-cat="dev">
+  <div class="feature-header" onclick="toggle(this)">
+    <span class="feat-num">18</span>
+    <div class="feat-icon" style="background:rgba(52,211,153,.15)">📝</div>
+    <div class="feat-main">
+      <div class="feat-title">自定义命令参数 $0 $1 — Slash Command 支持传参</div>
+      <div class="feat-summary">自定义 /命令 可以接受参数，$0 $1 引用单个参数，$@ 引用全部，命令复用性大幅提升</div>
+      <div class="feat-meta">
+        <span class="tag" style="background:rgba(52,211,153,.15);color:#6ee7b7">开发工具</span>
+        <span class="ver-tag">v2.1.19</span>
+        <div class="impact" style="margin:0;flex:1;max-width:200px">
+          <div class="impact-bar" style="margin-left:8px"><div class="impact-fill" style="width:81%"></div></div>
+          <span class="impact-score">8.1</span>
+        </div>
+      </div>
+    </div>
+    <span class="expand-btn">▾</span>
+  </div>
+  <div class="feature-body">
+    <div class="desc">自定义 Slash Command（存放在 <code>.claude/commands/</code> 的 .md 文件）现在支持通过 <code>$0</code>、<code>$1</code> 等占位符接受调用时传入的参数，<code>$@</code> 接受所有参数。让同一个命令模板可以处理不同输入，不需要为每个变体写独立命令。</div>
+    <div class="cb"><span class="cm"># .claude/commands/review-file.md</span>
+请对以下文件进行深度代码审查：<span class="str">$0</span>
+
+重点关注：
+1. 安全漏洞
+2. 性能问题
+3. 代码规范
+
+<span class="cm"># 使用时</span>
+<span class="kw">/review-file</span> src/auth/login.ts
+<span class="kw">/review-file</span> src/api/users.ts  <span class="cm"># 复用同一命令</span></div>
+  </div>
+</div>
+
+<!-- 19 — /doctor 诊断增强 -->
+<div class="feature" data-cat="ux">
+  <div class="feature-header" onclick="toggle(this)">
+    <span class="feat-num">19</span>
+    <div class="feat-icon" style="background:rgba(251,191,36,.15)">🩺</div>
+    <div class="feat-main">
+      <div class="feat-title">/doctor 全面升级 — 一键诊断所有配置问题</div>
+      <div class="feat-summary">显示上次更新状态、npm 安装问题修复建议、环境检查，快速定位配置问题</div>
+      <div class="feat-meta">
+        <span class="tag" style="background:rgba(251,191,36,.15);color:#fcd34d">体验</span>
+        <span class="ver-tag">v2.1.153</span>
+        <div class="impact" style="margin:0;flex:1;max-width:200px">
+          <div class="impact-bar" style="margin-left:8px"><div class="impact-fill" style="width:74%"></div></div>
+          <span class="impact-score">7.4</span>
+        </div>
+      </div>
+    </div>
+    <span class="expand-btn">▾</span>
+  </div>
+  <div class="feature-body">
+    <div class="desc"><code>/doctor</code> 命令新增两项重要能力：<strong>① 显示上次更新尝试结果</strong>，能快速排查自动更新失败的原因。<strong>② npm 全局安装无法自动更新时，一次性提示修复方法</strong>（之前可能完全静默失败）。遇到任何奇怪问题时，第一步先跑 <code>/doctor</code>。</div>
+    <div class="cb"><span class="kw">/doctor</span>
+
+<span class="cm"># 输出示例：</span>
+<span class="cm"># ✅ Node.js 版本: v22.x.x</span>
+<span class="cm"># ✅ Claude Code 版本: v2.1.153</span>
+<span class="cm"># ⚠️  上次更新: 失败 (2026-05-27 10:23)</span>
+<span class="cm">#    原因: npm 全局安装权限不足</span>
+<span class="cm">#    修复: sudo npm install -g @anthropic-ai/claude-code</span>
+<span class="cm"># ✅ MCP 服务器: 3 个运行中</span>
+<span class="cm"># ✅ 认证: 已登录</span></div>
+  </div>
+</div>
+
+<!-- 20 — Skills 无需额外权限自动批准 -->
+<div class="feature" data-cat="workflow">
+  <div class="feature-header" onclick="toggle(this)">
+    <span class="feat-num">20</span>
+    <div class="feat-icon" style="background:rgba(96,165,250,.15)">✅</div>
+    <div class="feat-main">
+      <div class="feat-title">Skills 无额外权限时自动批准 — 减少确认弹窗</div>
+      <div class="feat-summary">不需要额外权限或 Hooks 的 Skill，不再需要用户手动确认，执行更流畅</div>
+      <div class="feat-meta">
+        <span class="tag" style="background:rgba(96,165,250,.15);color:#93c5fd">工作流</span>
+        <span class="ver-tag">v2.1.19</span>
+        <div class="impact" style="margin:0;flex:1;max-width:200px">
+          <div class="impact-bar" style="margin-left:8px"><div class="impact-fill" style="width:79%"></div></div>
+          <span class="impact-score">7.9</span>
+        </div>
+      </div>
+    </div>
+    <span class="expand-btn">▾</span>
+  </div>
+  <div class="feature-body">
+    <div class="desc">之前每次调用 Skill（即使是只读的分析类 Skill）都需要用户确认授权，频繁打断工作流。现在，不包含额外权限声明或 Hooks 的 Skill 会自动被批准执行，无需弹窗确认。包含特殊权限的 Skill 仍然需要明确授权，确保安全。</div>
+    <div class="cb"><span class="cm"># 这类 Skill 现在自动批准（无需确认）</span>
+<span class="op">---</span>
+name: explain-code
+description: 解释代码的作用和架构
+<span class="cm"># 无额外权限声明</span>
+<span class="cm"># 无 hooks 配置</span>
+<span class="op">---</span>
+请解释以下代码...
+
+<span class="cm"># 这类 Skill 仍需确认</span>
+<span class="op">---</span>
+name: deploy-helper
+permissions:
+  allow: [<span class="str">"Bash(*)"</span>]  <span class="cm"># 有额外权限 → 需确认</span>
+<span class="op">---</span></div>
+    <div class="tip-box tip-blue">设计建议：将日常使用的查询、解释、分析类 Skill 设计为无额外权限，享受自动批准带来的流畅体验；只有真正需要写文件或执行命令的 Skill 才声明权限。</div>
+  </div>
+</div>
+
+
+<!-- ═══ 21 — /goal 自动持续工作 ═══ -->
+<div class="feature" data-cat="workflow">
+  <div class="feature-header" onclick="toggle(this)">
+    <span class="feat-num">21</span>
+    <div class="feat-icon" style="background:rgba(96,165,250,.15)">🎯</div>
+    <div class="feat-main">
+      <div class="feat-title">/goal — 设定完成条件，Claude 自动工作到达成</div>
+      <div class="feat-summary">不用反复催促，一次设定目标，Claude 跨多个 turn 持续工作直到条件满足</div>
+      <div class="feat-meta">
+        <span class="tag" style="background:rgba(96,165,250,.15);color:#93c5fd">工作流</span>
+        <span class="ver-tag">v2.1.139</span>
+        <div class="impact" style="margin:0;flex:1;max-width:200px"><div class="impact-bar" style="margin-left:8px"><div class="impact-fill" style="width:90%"></div></div><span class="impact-score">9.0</span></div>
+      </div>
+    </div>
+    <span class="expand-btn">▾</span>
+  </div>
+  <div class="feature-body">
+    <div class="desc"><code>/goal</code> 命令让你设定一个<strong>完成条件</strong>，Claude 会在每个 turn 结束时检测条件是否满足，未满足则继续工作，直到目标达成或达到安全上限。不再需要手动一遍遍说"继续"。</div>
+    <div class="cb"><span class="cm"># 设定目标：所有测试全部通过</span>
+<span class="kw">/goal</span> <span class="str">所有单元测试通过，无 lint 错误</span>
+
+<span class="cm"># 设定目标：实现完成</span>
+<span class="kw">/goal</span> <span class="str">用户登录、注册、找回密码功能全部实现，冒烟测试通过</span>
+
+<span class="cm"># 查看/清除当前目标</span>
+<span class="kw">/goal</span></div>
+    <div class="tip-box tip-blue"><strong>最佳搭档：</strong>配合后台 Agent（<code>/bg</code>）使用——设定目标后转后台，Claude 自动工作，你去做别的事，完成后通知你。</div>
+  </div>
+</div>
+
+<!-- ═══ 22 — /usage 用量分类明细 ═══ -->
+<div class="feature" data-cat="ux">
+  <div class="feature-header" onclick="toggle(this)">
+    <span class="feat-num">22</span>
+    <div class="feat-icon" style="background:rgba(251,191,36,.15)">📊</div>
+    <div class="feat-main">
+      <div class="feat-title">/usage — 分类查看 token 用量，精准控制成本</div>
+      <div class="feat-summary">按 skills、subagents、plugins、MCP 分类展示用量明细，找到消耗大头</div>
+      <div class="feat-meta">
+        <span class="tag" style="background:rgba(251,191,36,.15);color:#fcd34d">体验</span>
+        <span class="ver-tag">v2.1.149</span>
+        <div class="impact" style="margin:0;flex:1;max-width:200px"><div class="impact-bar" style="margin-left:8px"><div class="impact-fill" style="width:82%"></div></div><span class="impact-score">8.2</span></div>
+      </div>
+    </div>
+    <span class="expand-btn">▾</span>
+  </div>
+  <div class="feature-body">
+    <div class="desc"><code>/usage</code>（原 <code>/cost</code> 和 <code>/stats</code> 合并而来）现在提供<strong>分类用量明细</strong>：哪些 skill 在消耗 token、哪个 MCP 服务器调用最频繁、subagent 消耗了多少。是优化 Claude 用量和成本的核心工具。</div>
+    <div class="cb"><span class="kw">/usage</span>
+
+<span class="cm"># 示例输出（按类别分解）：</span>
+<span class="cm"># Skills:    12,400 tokens (34%)</span>
+<span class="cm"># Subagents:  8,200 tokens (23%)</span>
+<span class="cm"># MCP tools:  6,100 tokens (17%)</span>
+<span class="cm"># Base:       9,300 tokens (26%)</span>
+
+<span class="cm"># 查看用量积分（订阅额度）</span>
+<span class="kw">/usage-credits</span></div>
+    <div class="tip-box tip-amber"><strong>优化建议：</strong>发现某个 MCP 工具调用占比异常高时，考虑用 <code>alwaysLoad: false</code> 改为按需加载，或在 subagent 的 <code>tools</code> 列表中移除该工具。</div>
+  </div>
+</div>
+
+<!-- ═══ 23 — /resume 增强 ═══ -->
+<div class="feature" data-cat="context">
+  <div class="feature-header" onclick="toggle(this)">
+    <span class="feat-num">23</span>
+    <div class="feat-icon" style="background:rgba(96,165,250,.15)">🧠</div>
+    <div class="feat-main">
+      <div class="feat-title">/resume 全面升级 — PR 链接搜索 + 大 session 自动摘要</div>
+      <div class="feat-summary">粘贴 PR URL 直接找到对应 session；大型历史 session 恢复前自动压缩摘要，速度快 67%</div>
+      <div class="feat-meta">
+        <span class="tag" style="background:rgba(96,165,250,.15);color:#93c5fd">上下文</span>
+        <span class="ver-tag">v2.1.116 / v2.1.122</span>
+        <div class="impact" style="margin:0;flex:1;max-width:200px"><div class="impact-bar" style="margin-left:8px"><div class="impact-fill" style="width:87%"></div></div><span class="impact-score">8.7</span></div>
+      </div>
+    </div>
+    <span class="expand-btn">▾</span>
+  </div>
+  <div class="feature-body">
+    <div class="desc">三项重要改进：<strong>① PR URL 搜索</strong>：在 <code>/resume</code> 搜索框直接粘贴 GitHub/GitLab PR URL，自动定位创建该 PR 的 session，无需记住 session 名称。<strong>② 大 session 自动摘要</strong>：恢复 40MB+ 的历史 session 前，Claude 主动提示先摘要压缩，恢复速度提升最高 67%。<strong>③ Rewind 中途摘要</strong>：在 rewind 菜单选择"Summarize up to here"，保留近期 turn 完整，压缩更早的上下文。</div>
+    <div class="cb"><span class="kw">/resume</span>
+<span class="cm"># 在搜索框中粘贴 PR URL：</span>
+<span class="cm"># https://github.com/org/repo/pull/123</span>
+<span class="cm"># → 自动找到创建这个 PR 的 session</span>
+
+<span class="cm"># 大 session 自动提示：</span>
+<span class="cm"># "This session is 45MB. Summarize before loading? (saves ~3min)"</span></div>
+  </div>
+</div>
+
+<!-- ═══ 24 — PostToolUse 替换输出 ═══ -->
+<div class="feature" data-cat="dev">
+  <div class="feature-header" onclick="toggle(this)">
+    <span class="feat-num">24</span>
+    <div class="feat-icon" style="background:rgba(52,211,153,.15)">🔄</div>
+    <div class="feat-main">
+      <div class="feat-title">PostToolUse Hook 替换工具输出</div>
+      <div class="feat-summary">Hook 可以修改任何工具的返回结果，在 Claude 看到之前过滤、压缩或增强数据</div>
+      <div class="feat-meta">
+        <span class="tag" style="background:rgba(52,211,153,.15);color:#6ee7b7">开发工具</span>
+        <span class="ver-tag">v2.1.121</span>
+        <div class="impact" style="margin:0;flex:1;max-width:200px"><div class="impact-bar" style="margin-left:8px"><div class="impact-fill" style="width:85%"></div></div><span class="impact-score">8.5</span></div>
+      </div>
+    </div>
+    <span class="expand-btn">▾</span>
+  </div>
+  <div class="feature-body">
+    <div class="desc"><code>PostToolUse</code> Hook 现在支持通过 <code>hookSpecificOutput.updatedToolOutput</code> 替换工具的返回值。Claude 看到的是 Hook 处理后的结果，而不是原始输出。典型用途：截断超长 Bash 输出、过滤敏感信息、将 JSON 格式化为 Markdown 表格，或将工具错误转化为更有用的诊断信息。</div>
+    <div class="cb"><span class="cm"># hook 脚本：截断超长 bash 输出</span>
+<span class="kw">import</span> json, sys
+data = json.load(sys.stdin)
+<span class="kw">if</span> data.get(<span class="str">'tool'</span>) == <span class="str">'Bash'</span>:
+    output = data.get(<span class="str">'output'</span>, <span class="str">''</span>)
+    <span class="kw">if</span> len(output) > <span class="num">5000</span>:
+        truncated = output[:<span class="num">5000</span>] + <span class="str">f"\n...[截断，共 {len(output)} 字符]"</span>
+        print(json.dumps({
+            <span class="str">"hookSpecificOutput"</span>: {
+                <span class="str">"updatedToolOutput"</span>: truncated
+            }
+        }))</div>
+    <div class="tip-box tip-green"><strong>节省 token 的利器：</strong>把 grep 结果、日志输出等大型工具返回压缩后再给 Claude，可显著减少 token 消耗，同时让 Claude 看到更精炼的信息。</div>
+  </div>
+</div>
+
+<!-- ═══ 25 — Vim 可视模式 ═══ -->
+<div class="feature" data-cat="ux">
+  <div class="feature-header" onclick="toggle(this)">
+    <span class="feat-num">25</span>
+    <div class="feat-icon" style="background:rgba(251,191,36,.15)">✂️</div>
+    <div class="feat-main">
+      <div class="feat-title">Vim 可视模式 (v/V) — 完整的选择操作支持</div>
+      <div class="feat-summary">v 字符可视模式，V 行可视模式，支持选择、运算符和可视反馈，终于有原生 Vim 体验</div>
+      <div class="feat-meta">
+        <span class="tag" style="background:rgba(251,191,36,.15);color:#fcd34d">体验</span>
+        <span class="ver-tag">v2.1.118</span>
+        <div class="impact" style="margin:0;flex:1;max-width:200px"><div class="impact-bar" style="margin-left:8px"><div class="impact-fill" style="width:72%"></div></div><span class="impact-score">7.2</span></div>
+      </div>
+    </div>
+    <span class="expand-btn">▾</span>
+  </div>
+  <div class="feature-body">
+    <div class="desc">在 Vim 输入模式下新增完整的可视模式支持：<kbd>v</kbd> 进入字符可视模式（选择字符），<kbd>V</kbd> 进入行可视模式（选择整行），配合 Vim 运算符（d 删除、y 复制、c 修改）完整还原了终端 Vim 的选择操作体验。</div>
+    <div class="cb"><span class="cm"># Vim 可视模式快捷键（需开启 vim 输入模式）</span>
+<span class="kw">v</span>   → 字符可视模式（光标移动选择文本）
+<span class="kw">V</span>   → 行可视模式（整行选择）
+<span class="kw">d</span>   → 删除选中
+<span class="kw">y</span>   → 复制选中
+<span class="kw">c</span>   → 修改选中（删除并进入 Insert）</div>
+  </div>
+</div>
+
+<!-- ═══ 26 — /theme 自定义主题 ═══ -->
+<div class="feature" data-cat="ux">
+  <div class="feature-header" onclick="toggle(this)">
+    <span class="feat-num">26</span>
+    <div class="feat-icon" style="background:rgba(251,191,36,.15)">🎨</div>
+    <div class="feat-main">
+      <div class="feat-title">/theme — 创建并切换自定义命名主题</div>
+      <div class="feat-summary">不止内置主题，现在可以创建自己的命名主题并随时切换，/config 设置永久持久化</div>
+      <div class="feat-meta">
+        <span class="tag" style="background:rgba(251,191,36,.15);color:#fcd34d">体验</span>
+        <span class="ver-tag">v2.1.118 / v2.1.119</span>
+        <div class="impact" style="margin:0;flex:1;max-width:200px"><div class="impact-bar" style="margin-left:8px"><div class="impact-fill" style="width:65%"></div></div><span class="impact-score">6.5</span></div>
+      </div>
+    </div>
+    <span class="expand-btn">▾</span>
+  </div>
+  <div class="feature-body">
+    <div class="desc">两项外观改进：<strong>① 自定义命名主题</strong>：通过 <code>/theme</code> 创建和切换自定义颜色主题，不再局限于内置选项。<strong>② /config 设置持久化</strong>：主题、编辑器模式、verbose 等通过 <code>/config</code> 修改的设置现在自动写入 <code>~/.claude/settings.json</code>，重启后保留。<strong>③ /color 随机色</strong>：裸 <code>/color</code>（不带参数）随机选一个会话颜色，快速区分多个并行 session。</div>
+    <div class="cb"><span class="cm"># 切换/创建主题</span>
+<span class="kw">/theme</span>
+
+<span class="cm"># 持久化当前所有配置</span>
+<span class="kw">/config</span>
+
+<span class="cm"># 随机会话颜色（区分多窗口）</span>
+<span class="kw">/color</span></div>
+  </div>
+</div>
+
+<!-- ═══ 27 — Hooks 调用 MCP 工具 ═══ -->
+<div class="feature" data-cat="dev">
+  <div class="feature-header" onclick="toggle(this)">
+    <span class="feat-num">27</span>
+    <div class="feat-icon" style="background:rgba(52,211,153,.15)">🔌</div>
+    <div class="feat-main">
+      <div class="feat-title">Hooks 直接调用 MCP 工具</div>
+      <div class="feat-summary">Hook 配置中 type: "mcp_tool" 直接触发 MCP 服务器工具，无需写 shell 脚本</div>
+      <div class="feat-meta">
+        <span class="tag" style="background:rgba(52,211,153,.15);color:#6ee7b7">开发工具</span>
+        <span class="ver-tag">v2.1.118</span>
+        <div class="impact" style="margin:0;flex:1;max-width:200px"><div class="impact-bar" style="margin-left:8px"><div class="impact-fill" style="width:83%"></div></div><span class="impact-score">8.3</span></div>
+      </div>
+    </div>
+    <span class="expand-btn">▾</span>
+  </div>
+  <div class="feature-body">
+    <div class="desc">Hook 新增 <code>type: "mcp_tool"</code>，可以直接在 Hook 中调用任何已配置的 MCP 工具，无需通过 shell 脚本中转。这大幅简化了"Hook 触发 → 调用外部服务"的集成模式，例如代码提交后直接通过 Slack MCP 发通知，或文件修改后调用 Linter MCP 检查。</div>
+    <div class="cb"><span class="cm"># settings.json - 文件修改后调用 MCP 通知工具</span>
+{
+  <span class="str">"hooks"</span>: {
+    <span class="str">"PostToolUse"</span>: [{
+      <span class="str">"matcher"</span>: <span class="str">"Write"</span>,
+      <span class="str">"type"</span>: <span class="str">"mcp_tool"</span>,
+      <span class="str">"server"</span>: <span class="str">"slack"</span>,
+      <span class="str">"tool"</span>: <span class="str">"send_message"</span>,
+      <span class="str">"input"</span>: {
+        <span class="str">"channel"</span>: <span class="str">"#dev-log"</span>,
+        <span class="str">"text"</span>: <span class="str">"文件已修改: {{tool.input.file_path}}"</span>
+      }
+    }]
+  }
+}</div>
+  </div>
+</div>
+
+<!-- ═══ 28 — effort level 系统 ═══ -->
+<div class="feature" data-cat="workflow">
+  <div class="feature-header" onclick="toggle(this)">
+    <span class="feat-num">28</span>
+    <div class="feat-icon" style="background:rgba(96,165,250,.15)">⚡</div>
+    <div class="feat-main">
+      <div class="feat-title">Effort Level — 按任务难度调整推理深度</div>
+      <div class="feat-summary">Pro/Max 用户默认 high effort；Hooks 可读取当前 effort 等级；精确控制速度与质量的平衡</div>
+      <div class="feat-meta">
+        <span class="tag" style="background:rgba(96,165,250,.15);color:#93c5fd">工作流</span>
+        <span class="ver-tag">v2.1.117 / v2.1.133</span>
+        <div class="impact" style="margin:0;flex:1;max-width:200px"><div class="impact-bar" style="margin-left:8px"><div class="impact-fill" style="width:84%"></div></div><span class="impact-score">8.4</span></div>
+      </div>
+    </div>
+    <span class="expand-btn">▾</span>
+  </div>
+  <div class="feature-body">
+    <div class="desc">Effort Level 控制 Claude 的推理深度（类似 thinking budget）。三项更新：<strong>① Pro/Max 用户 Opus/Sonnet 默认改为 high</strong>（原来是 medium），更复杂任务表现更好。<strong>② Background session 保留 effort 设置</strong>，从 idle 唤醒后不重置。<strong>③ Hooks 可读取 effort</strong>，通过 <code>effort.level</code> JSON 字段或 <code>$CLAUDE_EFFORT</code> 环境变量，根据当前 effort 等级决定 Hook 行为。</div>
+    <div class="cb"><span class="cm"># Hook 中根据 effort 等级决定是否触发代码审查</span>
+<span class="kw">import</span> json, sys, os
+data = json.load(sys.stdin)
+effort = data.get(<span class="str">'effort'</span>, {}).get(<span class="str">'level'</span>, <span class="str">'medium'</span>)
+<span class="cm"># 只在 high/max 时才执行耗时检查</span>
+<span class="kw">if</span> effort <span class="kw">in</span> [<span class="str">'high'</span>, <span class="str">'max'</span>]:
+    <span class="cm"># 触发深度安全扫描</span>
+    ...</div>
+    <div class="tip-box tip-amber">切换 effort：在 Claude Code 界面中通过 effort 滑块调节，或在 <code>/config</code> 中设置默认值。</div>
+  </div>
+</div>
+
+<!-- ═══ 29 — claude agents --json 脚本化 ═══ -->
+<div class="feature" data-cat="agent">
+  <div class="feature-header" onclick="toggle(this)">
+    <span class="feat-num">29</span>
+    <div class="feat-icon" style="background:rgba(167,139,250,.15)">🤖</div>
+    <div class="feat-main">
+      <div class="feat-title">claude agents --json — 脚本化管理所有 session</div>
+      <div class="feat-summary">以 JSON 格式输出所有活跃 session 列表，配合 jq 或脚本实现自动化监控</div>
+      <div class="feat-meta">
+        <span class="tag" style="background:rgba(167,139,250,.15);color:#c4b5fd">Agent</span>
+        <span class="ver-tag">v2.1.146</span>
+        <div class="impact" style="margin:0;flex:1;max-width:200px"><div class="impact-bar" style="margin-left:8px"><div class="impact-fill" style="width:78%"></div></div><span class="impact-score">7.8</span></div>
+      </div>
+    </div>
+    <span class="expand-btn">▾</span>
+  </div>
+  <div class="feature-body">
+    <div class="desc"><code>claude agents --json</code> 以机器可读的 JSON 格式输出所有运行中的 Claude Code session，包含 session ID、状态、关联的 PR、工作目录等信息。可以写脚本定期轮询、汇总所有 agent 状态、或触发自定义通知。</div>
+    <div class="cb"><span class="cm"># 列出所有 session（JSON 格式）</span>
+<span class="kw">claude agents</span> <span class="op">--json</span>
+
+<span class="cm"># 配合 jq 筛选等待输入的 session</span>
+<span class="kw">claude agents</span> <span class="op">--json</span> | jq <span class="str">'.[] | select(.status == "waiting")'</span>
+
+<span class="cm"># 按工作目录过滤</span>
+<span class="kw">claude agents</span> <span class="op">--cwd</span> ~/myproject <span class="op">--json</span>
+
+<span class="cm"># 状态行 JSON 中自动包含 GitHub repo 和 PR 信息</span>
+<span class="cm"># workspace.git_worktree 字段标识当前 worktree</span></div>
+    <div class="tip-box tip-blue">结合 <code>--cwd</code> 参数过滤特定项目目录，在 monorepo 中精准定位。</div>
+  </div>
+</div>
+
+<!-- ═══ 30 — Pinned sessions ═══ -->
+<div class="feature" data-cat="agent">
+  <div class="feature-header" onclick="toggle(this)">
+    <span class="feat-num">30</span>
+    <div class="feat-icon" style="background:rgba(167,139,250,.15)">📌</div>
+    <div class="feat-main">
+      <div class="feat-title">Pinned Sessions — 常驻后台 Agent，跨更新持续存在</div>
+      <div class="feat-summary">在 agents 面板用 Ctrl+T 固定 session，固定的 session 更新后原地重启保持状态，不被内存回收</div>
+      <div class="feat-meta">
+        <span class="tag" style="background:rgba(167,139,250,.15);color:#c4b5fd">Agent</span>
+        <span class="ver-tag">v2.1.147</span>
+        <div class="impact" style="margin:0;flex:1;max-width:200px"><div class="impact-bar" style="margin-left:8px"><div class="impact-fill" style="width:80%"></div></div><span class="impact-score">8.0</span></div>
+      </div>
+    </div>
+    <span class="expand-btn">▾</span>
+  </div>
+  <div class="feature-body">
+    <div class="desc">在 <code>claude agents</code> 面板中按 <kbd>Ctrl+T</kbd> 将 session 置顶固定。固定的 session 有三个特权：<strong>① 空闲时保持存活</strong>（非固定 session 空闲后可能被回收）。<strong>② 原地重启应用更新</strong>：Claude Code 升级时，固定 session 在原位重启，不丢失上下文。<strong>③ 内存压力优先保留</strong>：系统内存不足时，非固定 session 先被回收。</div>
+    <div class="cb"><span class="cm"># 在 claude agents 面板中：</span>
+<span class="kw">Ctrl+T</span>  → 固定/取消固定选中的 session
+
+<span class="cm"># 适合固定的 session 类型：</span>
+<span class="cm"># - 长期运行的监控任务</span>
+<span class="cm"># - 频繁复用的"助手"session</span>
+<span class="cm"># - 需要跨多天持续工作的项目</span></div>
+  </div>
+</div>
+
+<!-- ═══ 31 — .worktreeinclude ═══ -->
+<div class="feature" data-cat="workflow">
+  <div class="feature-header" onclick="toggle(this)">
+    <span class="feat-num">31</span>
+    <div class="feat-icon" style="background:rgba(96,165,250,.15)">📁</div>
+    <div class="feat-main">
+      <div class="feat-title">.worktreeinclude — 自动将 .env 复制到新 worktree</div>
+      <div class="feat-summary">worktree 是干净 checkout，用 .worktreeinclude 声明要自动复制的 gitignore 文件</div>
+      <div class="feat-meta">
+        <span class="tag" style="background:rgba(96,165,250,.15);color:#93c5fd">工作流</span>
+        <span class="ver-tag">v2.1.60+</span>
+        <div class="impact" style="margin:0;flex:1;max-width:200px"><div class="impact-bar" style="margin-left:8px"><div class="impact-fill" style="width:81%"></div></div><span class="impact-score">8.1</span></div>
+      </div>
+    </div>
+    <span class="expand-btn">▾</span>
+  </div>
+  <div class="feature-body">
+    <div class="desc">新 worktree 是干净 checkout，不包含 <code>.env</code>、<code>.env.local</code> 等被 gitignore 的文件，导致启动失败。在项目根目录创建 <code>.worktreeinclude</code> 文件，列出需要自动复制的文件（使用 .gitignore 语法）。只有同时满足"匹配该文件"且"被 gitignore"两个条件的文件才会被复制，避免意外复制已追踪文件。</div>
+    <div class="cb"><span class="cm"># .worktreeinclude（放在项目根目录）</span>
+<span class="cm"># 每次创建新 worktree 时自动复制这些文件</span>
+.env
+.env.local
+.env.development
+config/secrets.json
+.pnpmfile.cjs
+
+<span class="cm"># 通配符也支持</span>
+*.local.json</div>
+    <div class="tip-box tip-green">对所有 worktree 来源（<code>--worktree</code>、subagent isolation、桌面应用并行 session）均有效。</div>
+  </div>
+</div>
+
+<!-- ═══ 32 — terminalSequence Hook ═══ -->
+<div class="feature" data-cat="dev">
+  <div class="feature-header" onclick="toggle(this)">
+    <span class="feat-num">32</span>
+    <div class="feat-icon" style="background:rgba(52,211,153,.15)">🔔</div>
+    <div class="feat-main">
+      <div class="feat-title">terminalSequence — Hook 发桌面通知和窗口标题</div>
+      <div class="feat-summary">Hook 输出 terminalSequence 字段，可在不破坏 TUI 的前提下发送系统通知、响铃、设置窗口标题</div>
+      <div class="feat-meta">
+        <span class="tag" style="background:rgba(52,211,153,.15);color:#6ee7b7">开发工具</span>
+        <span class="ver-tag">v2.1.141</span>
+        <div class="impact" style="margin:0;flex:1;max-width:200px"><div class="impact-bar" style="margin-left:8px"><div class="impact-fill" style="width:76%"></div></div><span class="impact-score">7.6</span></div>
+      </div>
+    </div>
+    <span class="expand-btn">▾</span>
+  </div>
+  <div class="feature-body">
+    <div class="desc">Hook 的 JSON 输出新增 <code>terminalSequence</code> 字段，允许向终端发送 ANSI escape 序列（如 <code>\a</code> 响铃、OSC 序列设置窗口标题、iTerm2/kitty 桌面通知序列），同时不干扰 Claude Code 的 TUI 渲染。配合 <code>Stop</code> Hook 使用，任务完成时自动通知。</div>
+    <div class="cb"><span class="cm"># Stop Hook: 任务完成时响铃 + 设置窗口标题</span>
+<span class="kw">import</span> json, sys
+data = json.load(sys.stdin)
+<span class="cm"># \a = 终端响铃；OSC 2 设置窗口标题</span>
+print(json.dumps({
+    <span class="str">"terminalSequence"</span>: <span class="str">"\a\033]2;✅ Claude 完成\007"</span>
+}))
+
+<span class="cm"># iTerm2 桌面通知</span>
+<span class="str">"\033]9;任务已完成！\007"</span></div>
+    <div class="tip-box tip-blue">后台 Agent 完成时发送桌面通知的最优方案——不需要单独的通知脚本，直接在 Stop Hook 里搞定。</div>
+  </div>
+</div>
+
+<!-- ═══ 33 — Ctrl+R 跨项目历史 ═══ -->
+<div class="feature" data-cat="ux">
+  <div class="feature-header" onclick="toggle(this)">
+    <span class="feat-num">33</span>
+    <div class="feat-icon" style="background:rgba(251,191,36,.15)">🔍</div>
+    <div class="feat-main">
+      <div class="feat-title">Ctrl+R 历史搜索 — 默认跨所有项目</div>
+      <div class="feat-summary">历史选择器现在默认搜索所有项目的提示词，不再局限于当前项目</div>
+      <div class="feat-meta">
+        <span class="tag" style="background:rgba(251,191,36,.15);color:#fcd34d">体验</span>
+        <span class="ver-tag">v2.1.129</span>
+        <div class="impact" style="margin:0;flex:1;max-width:200px"><div class="impact-bar" style="margin-left:8px"><div class="impact-fill" style="width:73%"></div></div><span class="impact-score">7.3</span></div>
+      </div>
+    </div>
+    <span class="expand-btn">▾</span>
+  </div>
+  <div class="feature-body">
+    <div class="desc">按 <kbd>Ctrl+R</kbd> 打开历史提示词搜索时，现在默认搜索<strong>所有项目的历史记录</strong>，而不只是当前项目。那些在 A 项目用过的好 prompt，在 B 项目也能快速复用。日常工作中常用的指令不再需要重复输入。</div>
+    <div class="cb"><span class="kw">Ctrl+R</span>  → 打开历史搜索（跨所有项目）
+<span class="cm"># 在搜索框输入关键词过滤</span>
+<span class="cm"># 找到后回车复用</span>
+
+<span class="cm"># transcript 视图中的导航也升级了：</span>
+<span class="kw">?</span>    → 显示键盘快捷键帮助
+<span class="kw">{</span>/<span class="kw">}</span>  → 在用户提示词之间跳转</div>
+  </div>
+</div>
+
+<!-- ═══ 34 — alwaysLoad MCP ═══ -->
+<div class="feature" data-cat="dev">
+  <div class="feature-header" onclick="toggle(this)">
+    <span class="feat-num">34</span>
+    <div class="feat-icon" style="background:rgba(52,211,153,.15)">🔌</div>
+    <div class="feat-main">
+      <div class="feat-title">MCP alwaysLoad + 并发启动 — 启动速度大幅提升</div>
+      <div class="feat-summary">alwaysLoad 控制 MCP 按需/常驻加载；多个 stdio server 并发启动，不再串行等待</div>
+      <div class="feat-meta">
+        <span class="tag" style="background:rgba(52,211,153,.15);color:#6ee7b7">开发工具</span>
+        <span class="ver-tag">v2.1.117 / v2.1.121</span>
+        <div class="impact" style="margin:0;flex:1;max-width:200px"><div class="impact-bar" style="margin-left:8px"><div class="impact-fill" style="width:83%"></div></div><span class="impact-score">8.3</span></div>
+      </div>
+    </div>
+    <span class="expand-btn">▾</span>
+  </div>
+  <div class="feature-body">
+    <div class="desc">两项 MCP 性能优化：<strong>① alwaysLoad 配置</strong>：设为 <code>false</code> 的 MCP 服务器只在被调用时才启动，减少启动时间和常驻内存。<strong>② 并发启动</strong>：多个 stdio MCP server 现在并发启动（原来是串行），配置了 5 个 server 时启动速度接近单个 server 的时间。另外 <code>/mcp</code> 命令新增工具数量显示，连接了 0 个工具的 server 会被标记警告。</div>
+    <div class="cb"><span class="cm"># .mcp.json 或 settings.json</span>
+{
+  <span class="str">"mcpServers"</span>: {
+    <span class="str">"heavy-tool"</span>: {
+      <span class="str">"command"</span>: <span class="str">"node heavy-server.js"</span>,
+      <span class="str">"alwaysLoad"</span>: <span class="kw">false</span>   <span class="cm">← 按需加载，不常驻</span>
+    },
+    <span class="str">"core-tool"</span>: {
+      <span class="str">"command"</span>: <span class="str">"node core-server.js"</span>,
+      <span class="str">"alwaysLoad"</span>: <span class="kw">true</span>    <span class="cm">← 启动时立即加载</span>
+    }
+  }
+}</div>
+  </div>
+</div>
+
+<!-- ═══ 35 — claude project purge ═══ -->
+<div class="feature" data-cat="context">
+  <div class="feature-header" onclick="toggle(this)">
+    <span class="feat-num">35</span>
+    <div class="feat-icon" style="background:rgba(96,165,250,.15)">🗑️</div>
+    <div class="feat-main">
+      <div class="feat-title">claude project purge — 一键清除项目全部 Claude 状态</div>
+      <div class="feat-summary">彻底清空某个项目的所有会话历史、缓存和 Claude 状态，完全重新开始</div>
+      <div class="feat-meta">
+        <span class="tag" style="background:rgba(96,165,250,.15);color:#93c5fd">上下文</span>
+        <span class="ver-tag">v2.1.126</span>
+        <div class="impact" style="margin:0;flex:1;max-width:200px"><div class="impact-bar" style="margin-left:8px"><div class="impact-fill" style="width:70%"></div></div><span class="impact-score">7.0</span></div>
+      </div>
+    </div>
+    <span class="expand-btn">▾</span>
+  </div>
+  <div class="feature-body">
+    <div class="desc">当项目的 Claude 状态（session 历史、缓存、自动内存等）变得混乱，或需要全新开始时，<code>claude project purge</code> 一键清除该项目关联的所有 Claude Code 状态，不影响代码和 Git 历史。比手动找 <code>~/.claude/projects/</code> 目录删除文件方便得多。</div>
+    <div class="cb"><span class="cm"># 清除当前目录项目的所有 Claude 状态</span>
+<span class="kw">claude project purge</span>
+
+<span class="cm"># 清除指定路径项目的状态</span>
+<span class="kw">claude project purge</span> ~/another-project
+
+<span class="cm"># 场景：CLAUDE.md 大改之后想从零开始</span>
+<span class="cm"># 场景：项目历史太乱，想清空重新积累</span>
+<span class="cm"># 场景：换电脑前清理不需要的项目数据</span></div>
+    <div class="tip-box tip-amber"><strong>不可逆操作</strong>：会话历史删除后无法恢复，执行前确认不需要保留历史 session。</div>
+  </div>
+</div>
+
+</div><!-- /content -->
+
+<div class="footer">
+  <p>数据来源：docs.anthropic.com 官方 Changelog · 截至 v2.1.153（2026-05-28）</p>
+  <p style="margin-top:6px">
+    <a href="https://asteroidhaha.github.io/claude-code/" target="_blank">查看完整更新日志 →</a>
+  </p>
+</div>
+
+<script>
+function toggle(header) {
+  const feature = header.closest('.feature');
+  feature.classList.toggle('open');
+}
+
+function filterCat(cat, btn) {
+  document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.feature').forEach(f => {
+    if (cat === 'all' || f.dataset.cat === cat) {
+      f.style.display = '';
+    } else {
+      f.style.display = 'none';
+    }
+  });
+}
+
+// 默认展开第一条
+document.querySelector('.feature').classList.add('open');
+</script>
+</body>
+</html>
